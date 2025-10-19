@@ -5,7 +5,7 @@ export interface Pokemon {
   id: string;
   name: string;
   types?: string[];
-  sprite?: string;
+  sprites?: object;
 }
 
 export interface PokemonDetail extends Pokemon {
@@ -31,6 +31,7 @@ export const GET_POKEMONS = gql`
       }
       pokemonsprites {
         sprites(path: "other.official-artwork.front_default")
+        animFront: sprites(path: "versions.generation-v.black-white.animated.front_default")
       }
       pokemontypes {
         type {
@@ -93,6 +94,14 @@ export const useGetPokemons = (/* search?: string */): {
         (p): Pokemon => ({
           id: p.id,
           name: p.pokemonspecy.pokemonspeciesnames?.[0]?.name,
+          types: (p.pokemontypes ?? []).map(
+            (pt: { type?: { typenames?: Array<{ name?: string | null }> } }) =>
+              pt?.type?.typenames?.[0]?.name,
+          ),
+          sprites: {
+            animFront: p.pokemonsprites?.[0]?.animFront,
+            staticFront: p.pokemonsprites?.[0]?.sprites,
+          },
         }),
       ) ?? [],
     loading,
