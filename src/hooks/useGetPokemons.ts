@@ -30,7 +30,7 @@ export const GET_POKEMONS = gql`
         }
       }
       pokemonsprites {
-        sprites(path: "other.official-artwork.front_default")
+        sprites(path: "versions.generation-v.black-white.front_default")
         animFront: sprites(path: "versions.generation-v.black-white.animated.front_default")
       }
       pokemontypes {
