@@ -1,9 +1,10 @@
 import React from 'react';
+import { Outlet } from 'react-router-dom';
 import { tss } from '../tss';
 import { useGetPokemons } from 'src/hooks/useGetPokemons';
 import PokemonInfo from 'src/components/PokemonInfo';
 
-export const PokemonListPage = () => {
+export const PokemonListPage: React.FC = () => {
   const { classes } = useStyles();
   const { data } = useGetPokemons();
   const [query, setQuery] = React.useState('');
@@ -40,12 +41,12 @@ export const PokemonListPage = () => {
           {filtered.length}/{data?.length ?? 0}
         </span>
       </div>
+
       {/* ───── Pokemon List ───── */}
       <ul className={classes.list}>
         {filtered?.map((d) => {
           const { id } = d;
           const staticImage = (d.sprites as { staticFront?: string | null })?.staticFront || '';
-
           return (
             <li key={id} className={classes.item}>
               <span className={classes.pokemonNumber}>[{d.id}]</span>
@@ -58,6 +59,9 @@ export const PokemonListPage = () => {
           );
         })}
       </ul>
+
+      {/* Modal */}
+      <Outlet />
     </div>
   );
 };
