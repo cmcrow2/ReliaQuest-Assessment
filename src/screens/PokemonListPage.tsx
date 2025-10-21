@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { tss } from '../tss';
 import { useGetPokemons } from 'src/hooks/useGetPokemons';
 import PokemonInfo from 'src/components/PokemonInfo';
+import ReactFreezeframe from 'react-freezeframe';
 
 export const PokemonListPage: React.FC = () => {
-  const { classes } = useStyles();
+  const { classes, cx } = useStyles();
   const { data } = useGetPokemons();
   const [query, setQuery] = React.useState('');
+  const [hoverId, setHoverId] = useState<string | null>(null);
 
   // Debounce
   const [debounced, setDebounced] = React.useState(query);
@@ -46,14 +48,32 @@ export const PokemonListPage: React.FC = () => {
       <ul className={classes.list}>
         {filtered?.map((d) => {
           const { id } = d;
-          const staticImage = (d.sprites as { staticFront?: string | null })?.staticFront || '';
+          const hovering = hoverId === id;
+          const anim = (d.sprites as { animFront?: string | null })?.animFront || '';
           return (
-            <li key={id} className={classes.item}>
+            <li
+              key={id}
+              className={classes.item}
+              onMouseEnter={() => setHoverId(id)}
+              onMouseLeave={() => setHoverId(null)}
+            >
               <span className={classes.pokemonNumber}>[{d.id}]</span>
-              <div className={classes.imageContainer}>
-                {/* Static Image, changed because Jest hates react-freezeframe */}
-                <img src={staticImage} alt={d.name || ''} className={classes.fillImg} />
+              <div className={classes.gifContainer}>
+                {/* Frozen image (Freezeframe) — visible by default */}
+                <div className={cx(hovering && classes.hidden)}>
+                  <ReactFreezeframe
+                    src={anim}
+                    options={{ trigger: false, responsive: true, overlay: false }}
+                  />
+                </div>
+                {/* Animated GIF — shown on hover */}
+                <img
+                  src={anim}
+                  alt={d.name || ''}
+                  className={cx(classes.fillImg, !hovering && classes.hidden)}
+                />
               </div>
+
               <PokemonInfo id={d.id} name={d.name} types={d.types || []} />
             </li>
           );
@@ -104,7 +124,7 @@ const useStyles = tss.create(({ theme }) => ({
     textAlign: 'center',
   },
 
-  imageContainer: {
+  gifContainer: {
     width: 64,
     height: 'auto',
     position: 'relative',
@@ -116,5 +136,11 @@ const useStyles = tss.create(({ theme }) => ({
   fillImg: {
     height: '100%',
     width: '100%',
+    position: 'absolute',
+    inset: 0,
+    objectFit: 'contain',
+    display: 'block',
   },
+
+  hidden: { opacity: 0, visibility: 'hidden' },
 }));
