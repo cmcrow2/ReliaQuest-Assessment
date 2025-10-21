@@ -1,3 +1,61 @@
+# Submission Comments
+
+## Pokemon Display
+
+I have added these features to `/list`:
+
+- Pokemon list displays id, name, and typing
+- Pokemon image and gif
+- List swaps out still image for gif when hovering any part of the list item
+
+You may notice in the code that I am using the package `react-freezeframe`. I decided to use that package for two reasons.
+
+First, the only gifs the API included were for Gen 5 sprites. Initially, I wanted to implement a hover effect that changed from a frozen gif to a playing one. FreezeFrame can do that inherently.
+
+Second, once I realized that the gif would only start playing when the user hovered over the image, not the entire list, I had to change strategies. The Gen 5 still sprites (png not gif) were not sized correctly from the API. For consistency, I used a frozen FreezeFrame to display the corectly sized image, then added the gif in a separate component, which swaps them out when the user hovers the entire list.
+
+This took way too long, and at the end when I was feeling confident, I realized Jest did not like FreezeFrame. I spent a lot of time trying to figure that out, but decided to move on to finish the rest of the requirements.
+
+## Search Functionality
+
+I added:
+
+- Search by pokemon name
+- Search by pokemon type
+- Display how many pokemon were found based on the search term out of 151
+- Debouncing so the code is run based on time, not every keyboard press.
+
+I decided to add debouncing in the hopes that I would have time to attempt the senior level requirements. This would be helpful to reduce the amount of times the backend filtering process would be called.
+
+## Pokemon Details Modal
+
+Changes:
+
+- Clicking the pokemon name opens a modal window accessible at `/list/pokemon/:id` using React Router
+- Modal window displays over the pokemon list page
+- Basic fallbacks for error states
+
+## GraphQL
+
+I added a couple changes to the GraphQL queries:
+
+- Using Gen 5 sprites instead of Gen 1
+- Allowing the getPokemonDetails to handle string id's (I received an error when I tried that)
+
+I also created the useGetPokemonDetails hook to grab all the important information I wanted to display.
+
+## Future Changes
+
+Unfortunately, I had no time to work on this project this weekend due to several personal reasons. I worked on this mostly on Monday (10/20) and Tuesday (10/21) whenever I could.
+
+I did not have time to make Jest work with FreezeFrame or code for all the possible error states. If I had more time I would:
+
+- Update existing test cases to handle FreezeFrame and navigate buttons on the list page better
+- Add test case for search bar functionality
+- Add more comprehensive error handling for unexpected `undefined` and `null` values
+
+Thank you for your consideration and this opportunity! It was fun to work on this project and learn some new things.
+
 # UI Assessment - Pokédex
 
 This is a take-home assessment that will leverage various frontend technologies to evaluate your aptitude. You can complete this at your own pace. Your recruiter will communicate when you should submit this assessment.
@@ -119,61 +177,3 @@ When you're ready to submit:
 3. Follow the submission instructions provided by your recruiter
 
 Good luck!
-
-# Submission Comments
-
-## Pokemon Display
-
-I have added these features to `/list`:
-
-- Pokemon list displays id, name, and typing
-- Pokemon image and gif
-- List swaps out still image for gif when hovering any part of the list item
-
-You may notice in the code that I am using the package `react-freezeframe`. I decided to use that package for two reasons.
-
-First, the only gifs the API included were for Gen 5 sprites. Initially, I wanted to implement a hover effect that changed from a frozen gif to a playing one. FreezeFrame can do that inherently.
-
-Second, once I realized that the gif would only start playing when the user hovered over the image, not the entire list, I had to change strategies. The Gen 5 still sprites (png not gif) were not sized correctly from the API. For consistency, I used a frozen FreezeFrame to display the corectly sized image, then added the gif in a separate component, which swaps them out when the user hovers the entire list.
-
-This took way too long, and at the end when I was feeling confident, I realized Jest did not like FreezeFrame. I spent a lot of time trying to figure that out, but decided to move on to finish the rest of the requirements.
-
-## Search Functionality
-
-I added:
-
-- Search by pokemon name
-- Search by pokemon type
-- Display how many pokemon were found based on the search term out of 151
-- Debouncing so the code is run based on time, not every keyboard press.
-
-I decided to add debouncing in the hopes that I would have time to attempt the senior level requirements. This would be helpful to reduce the amount of times the backend filtering process would be called.
-
-## Pokemon Details Modal
-
-Changes:
-
-- Clicking the pokemon name opens a modal window accessible at `/list/pokemon/:id` using React Router
-- Modal window displays over the pokemon list page
-- Basic fallbacks for error states
-
-## GraphQL
-
-I added a couple changes to the GraphQL queries:
-
-- Using Gen 5 sprites instead of Gen 1
-- Allowing the getPokemonDetails to handle string id's (I received an error when I tried that)
-
-I also created the useGetPokemonDetails hook to grab all the important information I wanted to display.
-
-## Future Changes
-
-Unfortunately, I had no time to work on this project this weekend due to several personal reasons. I worked on this mostly on Monday (10/20) and Tuesday (10/21) whenever I could.
-
-I did not have time to make Jest work with FreezeFrame or code for all the possible error states. If I had more time I would:
-
-- Update existing test cases to handle FreezeFrame and navigate buttons on the list page better
-- Add test case for search bar functionality
-- Add more comprehensive error handling for unexpected `undefined` and `null` values
-
-Thank you for your consideration and this opportunity! It was fun to work on this project and learn some new things.
