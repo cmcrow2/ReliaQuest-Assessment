@@ -72,7 +72,7 @@ export const PokemonListPage = () => {
                   className={cx(classes.fillImg, !hovering && classes.hidden)}
                 />
               </div>
-              <PokemonInfo id={d.id} name={d.name} types={d.types} />
+              <PokemonInfo id={d.id} name={d.name} types={d.types || []} />
             </li>
           );
         })}
