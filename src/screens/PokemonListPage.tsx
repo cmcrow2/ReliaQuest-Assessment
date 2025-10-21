@@ -37,7 +37,7 @@ export const PokemonListPage = () => {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <span className={classes.count}>
+        <span>
           {filtered.length}/{data?.length ?? 0}
         </span>
       </div>
