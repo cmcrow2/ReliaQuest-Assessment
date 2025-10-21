@@ -18,6 +18,8 @@ const PokemonModal = () => {
     navigate('/list');
   };
 
+  const adjustedId = data?.id.padStart(4, '0') || '0000';
+
   return (
     <Modal
       open
@@ -30,14 +32,21 @@ const PokemonModal = () => {
       {/* ───── Pokemon Information ───── */}
       {data ? (
         <>
-          <img src={data?.sprites?.staticFront || undefined} alt={data.name} />
-          <p>{data.id}</p>
-          <p>{data.name}</p>
-          {data.types?.map((t) => (
-            <span key={t} className={classes.typeBadge} data-type={t.toLowerCase()}>
-              {t}
-            </span>
-          ))}
+          <div className={classes.headline}>
+            <img
+              src={data?.sprites?.staticFront || undefined}
+              alt={data.name}
+              className={classes.headlineImage}
+            />
+            <div className={classes.headlineInformation}>
+              <p className={classes.name}>{`${data.name} #${adjustedId}`}</p>
+              {data.types?.map((t) => (
+                <span key={t} className={classes.typeBadge} data-type={t.toLowerCase()}>
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
           <p>{data.captureRate}</p>
           <p>{data.height}</p>
           <p>{data.weight}</p>
@@ -56,6 +65,49 @@ const PokemonModal = () => {
 };
 
 const useStyles = tss.create(() => ({
+  headline: {
+    display: 'grid',
+    gridTemplateColumns: '88px 1fr',
+    columnGap: 12,
+    alignItems: 'start',
+    '& > :first-child': {
+      gridColumn: '1',
+      gridRow: '1 / -1',
+      justifySelf: 'start',
+    },
+    '& > :not(:first-child)': {
+      gridColumn: '2',
+    },
+  },
+
+  headlineImage: {
+    width: 88,
+    height: 88,
+    padding: 8,
+    objectFit: 'contain',
+    background: 'rgba(255,255,255,0.06)',
+    border: '1px solid rgba(255,255,255,0.12)',
+    borderRadius: 12,
+    boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.25)',
+  },
+
+  headlineInformation: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 4,
+    lineHeight: 1.1,
+    marginLeft: 20,
+    marginTop: 10,
+    '& > p': { margin: 0 },
+    '& > span': { marginTop: 4 },
+  },
+
+  name: {
+    fontWeight: 'bold',
+    fontSize: 20,
+  },
+
   typeBadge: {
     display: 'inline-block',
     padding: '2px 8px',
