@@ -1,13 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { tss } from '../tss';
 import { useGetPokemons } from 'src/hooks/useGetPokemons';
-import ReactFreezeframe from 'react-freezeframe';
 import PokemonInfo from 'src/components/PokemonInfo';
 
 export const PokemonListPage = () => {
-  const { classes, cx } = useStyles();
+  const { classes } = useStyles();
   const { data } = useGetPokemons();
-  const [hoverId, setHoverId] = useState<string | null>(null);
   const [query, setQuery] = React.useState('');
 
   // Debounce
@@ -46,31 +44,14 @@ export const PokemonListPage = () => {
       <ul className={classes.list}>
         {filtered?.map((d) => {
           const { id } = d;
-          const hovering = hoverId === id;
-          const anim = (d.sprites as { animFront?: string | null })?.animFront || '';
+          const staticImage = (d.sprites as { staticFront?: string | null })?.staticFront || '';
 
           return (
-            <li
-              key={id}
-              className={classes.item}
-              onMouseEnter={() => setHoverId(id)}
-              onMouseLeave={() => setHoverId(null)}
-            >
+            <li key={id} className={classes.item}>
               <span className={classes.pokemonNumber}>[{d.id}]</span>
-              <div className={classes.gifContainer}>
-                {/* Frozen image (Freezeframe) — visible by default */}
-                <div className={cx(hovering && classes.hidden)}>
-                  <ReactFreezeframe
-                    src={anim}
-                    options={{ trigger: false, responsive: true, overlay: false }}
-                  />
-                </div>
-                {/* Animated GIF — shown on hover */}
-                <img
-                  src={anim}
-                  alt={d.name || ''}
-                  className={cx(classes.fillImg, !hovering && classes.hidden)}
-                />
+              <div className={classes.imageContainer}>
+                {/* Static Image, changed because Jest hates react-freezeframe */}
+                <img src={staticImage} alt={d.name || ''} className={classes.fillImg} />
               </div>
               <PokemonInfo id={d.id} name={d.name} types={d.types || []} />
             </li>
@@ -119,7 +100,7 @@ const useStyles = tss.create(({ theme }) => ({
     textAlign: 'center',
   },
 
-  gifContainer: {
+  imageContainer: {
     width: 64,
     height: 'auto',
     position: 'relative',
@@ -129,14 +110,7 @@ const useStyles = tss.create(({ theme }) => ({
   },
 
   fillImg: {
-    position: 'absolute',
-    inset: 0,
-    width: '100%',
     height: '100%',
-    objectFit: 'contain',
-    display: 'block',
+    width: '100%',
   },
-
-  // Toggle visibility without layout shifts
-  hidden: { opacity: 0, visibility: 'hidden' },
 }));
