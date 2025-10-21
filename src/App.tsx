@@ -6,7 +6,7 @@ import { ApolloClient, HttpLink, InMemoryCache } from '@apollo/client';
 import { LayoutWrapper } from './LayoutWrapper';
 import { HomePage } from './screens/HomePage';
 import { PokemonListPage } from './screens/PokemonListPage';
-import { PokemonModal } from './components/PokemonModal';
+import PokemonModal from './components/PokemonModal';
 
 const client = new ApolloClient({
   link: new HttpLink({ uri: 'https://graphql.pokeapi.co/v1beta2' }),
