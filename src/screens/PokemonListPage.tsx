@@ -7,11 +7,43 @@ export const PokemonListPage = () => {
   const { classes, cx } = useStyles();
   const { data } = useGetPokemons();
   const [hoverId, setHoverId] = useState<string | null>(null);
+  const [query, setQuery] = React.useState('');
+
+  // Debounce
+  const [debounced, setDebounced] = React.useState(query);
+  React.useEffect(() => {
+    const id: ReturnType<typeof setTimeout> = setTimeout(() => setDebounced(query), 250);
+    return () => clearTimeout(id);
+  }, [query]);
+
+  // Filter list
+  const filtered = React.useMemo(() => {
+    const q = debounced.trim().toLowerCase();
+    if (!q) return data ?? [];
+    return (data ?? []).filter((p) => {
+      const name = (p.name ?? '').toLowerCase();
+      const types = (p.types ?? []).join(' ').toLowerCase();
+      return name.includes(q) || types.includes(q);
+    });
+  }, [data, debounced]);
 
   return (
     <div className={classes.root}>
+      {/* ───── Search Bar ───── */}
+      <div className={classes.controls}>
+        <input
+          className={classes.input}
+          placeholder="Search by name or type…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <span className={classes.count}>
+          {filtered.length}/{data?.length ?? 0}
+        </span>
+      </div>
+      {/* ───── Pokemon List ───── */}
       <ul className={classes.list}>
-        {data?.map((d) => {
+        {filtered?.map((d) => {
           const { id } = d;
           const hovering = hoverId === id;
           const anim = (d.sprites as { animFront?: string | null })?.animFront || '';
@@ -23,6 +55,7 @@ export const PokemonListPage = () => {
               onMouseEnter={() => setHoverId(id)}
               onMouseLeave={() => setHoverId(null)}
             >
+              <span className={classes.pokemonNumber}>[{d.id}]</span>
               <div className={classes.gifContainer}>
                 {/* Frozen image (Freezeframe) — visible by default */}
                 <div className={cx(hovering && classes.hidden)}>
@@ -31,7 +64,7 @@ export const PokemonListPage = () => {
                     options={{ trigger: false, responsive: true, overlay: false }}
                   />
                 </div>
-                {/* Animated GIF — shown on hover/focus */}
+                {/* Animated GIF — shown on hover */}
                 <img
                   src={anim}
                   alt={d.name || ''}
@@ -57,11 +90,32 @@ export const PokemonListPage = () => {
 
 const useStyles = tss.create(({ theme }) => ({
   root: { color: theme.color.text.primary },
-  list: { listStyle: 'none', margin: 0, padding: 0 },
-  item: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, outline: 'none' },
+
+  controls: {
+    marginBottom: 10,
+    marginTop: 10,
+    display: 'flex',
+    gap: 10,
+  },
+
+  list: { listStyle: 'none', margin: 0, padding: 0, width: 'fit-content' },
+
+  item: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 10,
+    outline: 'none',
+  },
+
+  pokemonNumber: {
+    fontSize: 20,
+    width: 50,
+    textAlign: 'center',
+  },
 
   gifContainer: {
-    width: 48,
+    width: 64,
     height: 'auto',
     position: 'relative',
     overflow: 'hidden',
