@@ -89,13 +89,31 @@ export const PokemonListPage = () => {
 };
 
 const useStyles = tss.create(({ theme }) => ({
-  root: { color: theme.color.text.primary },
+  root: { color: theme.color.text.primary, fontSize: 15 },
 
   controls: {
     marginBottom: 10,
     marginTop: 10,
     display: 'flex',
     gap: 10,
+    alignItems: 'center',
+  },
+
+  input: {
+    width: 250,
+    height: 20,
+    padding: '20px 10px 20px 10px',
+    background: 'transparent',
+    border: 'solid',
+    borderWidth: '1px',
+    color: 'white',
+    fontSize: 15,
+
+    '&:focus-within': {
+      borderColor: 'white',
+      boxShadow: 'none',
+      rounded: 'none',
+    },
   },
 
   list: { listStyle: 'none', margin: 0, padding: 0, width: 'fit-content' },
