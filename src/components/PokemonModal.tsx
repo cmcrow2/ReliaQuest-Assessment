@@ -47,15 +47,44 @@ const PokemonModal = () => {
               ))}
             </div>
           </div>
-          <p>{data.captureRate}</p>
-          <p>{data.height}</p>
-          <p>{data.weight}</p>
-          <p>{data?.stats?.hp || ''}</p>
-          <p>{data?.stats?.attack || ''}</p>
-          <p>{data?.stats?.defense || ''}</p>
-          <p>{data?.stats?.['special-attack'] || ''}</p>
-          <p>{data?.stats?.['special-defense'] || ''}</p>
-          <p>{data?.stats?.speed || ''}</p>
+          <div>
+            <p className={classes.stats}>
+              <span className={classes.category}>Capture Rate: </span>
+              {data.captureRate}
+            </p>
+            <p className={classes.stats}>
+              <span className={classes.category}>Height: </span>
+              {data.height}
+            </p>
+            <p className={classes.stats}>
+              <span className={classes.category}>Weight: </span>
+              {data.weight}
+            </p>
+            <p className={classes.stats}>
+              <span className={classes.category}>Stats: </span>
+              {data?.stats?.hp || ''}
+            </p>
+            <p className={classes.stats}>
+              <span className={classes.category}>Attack: </span>
+              {data?.stats?.attack || ''}
+            </p>
+            <p className={classes.stats}>
+              <span className={classes.category}>Defense: </span>
+              {data?.stats?.defense || ''}
+            </p>
+            <p className={classes.stats}>
+              <span className={classes.category}>Special Attack: </span>
+              {data?.stats?.['special-attack'] || ''}
+            </p>
+            <p className={classes.stats}>
+              <span className={classes.category}>Special Defense: </span>
+              {data?.stats?.['special-defense'] || ''}
+            </p>
+            <p className={classes.stats}>
+              <span className={classes.category}>Speed: </span>
+              {data?.stats?.speed || ''}
+            </p>
+          </div>
         </>
       ) : (
         <p>Loading…</p>
@@ -69,6 +98,7 @@ const useStyles = tss.create(() => ({
     display: 'grid',
     gridTemplateColumns: '88px 1fr',
     columnGap: 12,
+    fontSize: 16,
     alignItems: 'start',
     '& > :first-child': {
       gridColumn: '1',
@@ -105,14 +135,13 @@ const useStyles = tss.create(() => ({
 
   name: {
     fontWeight: 'bold',
-    fontSize: 20,
   },
 
   typeBadge: {
     display: 'inline-block',
     padding: '2px 8px',
     borderRadius: 999,
-    fontSize: 12,
+    fontSize: 14,
     lineHeight: 1,
     border: '1px solid transparent',
     '&[data-type="grass"]': { background: '#74CB48', color: '#000', borderColor: '#5ea23a' },
@@ -137,6 +166,15 @@ const useStyles = tss.create(() => ({
     '&[data-type="psychic"]': { background: '#FB5584', color: '#000', border: '1px solid #cf466b' },
     '&[data-type="rock"]': { background: '#B69E31', color: '#000', border: '1px solid #927e27' },
     '&[data-type="steel"]': { background: '#B7B9D0', color: '#000', border: '1px solid #9294a7' },
+  },
+
+  stats: {
+    fontSize: 16,
+  },
+
+  category: {
+    fontWeight: 'bold',
+    fontSize: 16,
   },
 }));
 
