@@ -25,15 +25,7 @@ export function PokemonModal() {
       footer={null}
       title={p?.name ?? `Pokemon Index: ${id}`}
       closable
-      closeIcon={
-        <button
-          aria-label="Close modal"
-          onClick={close}
-          style={{ border: 'none', background: 'transparent' }}
-        >
-          <CloseOutlined />
-        </button>
-      }
+      closeIcon={<CloseOutlined aria-label="Close modal" onClick={close} />}
     >
       {/* ───── Pokemon Information ───── */}
       {p ? (
