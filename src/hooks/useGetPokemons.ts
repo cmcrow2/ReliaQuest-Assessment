@@ -9,7 +9,17 @@ export interface Pokemon {
 }
 
 export interface PokemonDetail extends Pokemon {
-  // Details
+  sprites?: {
+    staticFront?: string | null;
+    animFront?: string | null;
+  };
+  types?: string[];
+  name: string;
+
+  height?: number;
+  weight?: number;
+  captureRate?: number;
+  stats?: Record<string, number>;
 }
 
 export const GET_POKEMONS = gql`
@@ -45,7 +55,7 @@ export const GET_POKEMONS = gql`
 `;
 
 export const GET_POKEMON_DETAILS = gql`
-  query GetPokemonDetails($id: String!) {
+  query GetPokemonDetails($id: Int!) {
     pokemon(where: { id: { _eq: $id } }) {
       id
       pokemonspecy {
@@ -104,6 +114,65 @@ export const useGetPokemons = (/* search?: string */): {
           },
         }),
       ) ?? [],
+    loading,
+    error,
+  };
+};
+
+export const useGetPokemonDetails = (
+  id: string | number,
+): {
+  data: PokemonDetail | undefined;
+  loading: boolean;
+  error: useQuery.Result['error'];
+} => {
+  const intId = Number(id);
+  const skip = !Number.isFinite(intId);
+
+  const { data, loading, error } = useQuery<{ pokemon: any[] }>(GET_POKEMON_DETAILS, {
+    variables: { id: intId },
+    skip,
+  });
+
+  const p = data?.pokemon?.[0];
+
+  return {
+    data: p
+      ? ({
+          id: String(p.id),
+          name: p.pokemonspecy?.pokemonspeciesnames?.[0]?.name,
+          types: (p.pokemontypes ?? []).map(
+            (pt: { type?: { typenames?: Array<{ name?: string | null }> } }) =>
+              pt?.type?.typenames?.[0]?.name,
+          ),
+          // ───── Sprites ─────
+          sprites: {
+            staticFront: Array.isArray(p.pokemonsprites)
+              ? p.pokemonsprites?.[0]?.sprites ?? null
+              : p.pokemonsprites?.sprites ?? null,
+            animFront: null,
+          },
+          // ───── Height and Weight ─────
+          height: typeof p.height === 'number' ? p.height : undefined,
+          weight: typeof p.weight === 'number' ? p.weight : undefined,
+          // ───── Cature Rate ─────
+          captureRate:
+            typeof p.pokemonspecy?.capture_rate === 'number'
+              ? p.pokemonspecy.capture_rate
+              : undefined,
+          // ───── Stats ─────
+          stats: (() => {
+            const entries = (p.pokemonstats ?? [])
+              .map((s: { base_stat?: number | null; stat?: { name?: string | null } }) =>
+                s.stat?.name && typeof s.base_stat === 'number'
+                  ? [s.stat.name, s.base_stat]
+                  : undefined,
+              )
+              .filter(Boolean) as Array<[string, number]>;
+            return entries.length ? Object.fromEntries(entries) : undefined;
+          })(),
+        } as PokemonDetail)
+      : undefined,
     loading,
     error,
   };
