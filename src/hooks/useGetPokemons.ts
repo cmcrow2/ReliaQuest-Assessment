@@ -139,18 +139,15 @@ export const useGetPokemonDetails = (
   return {
     data: p
       ? ({
+          // ───── ID, Name, Types, Sprite ─────
           id: String(p.id),
           name: p.pokemonspecy?.pokemonspeciesnames?.[0]?.name,
           types: (p.pokemontypes ?? []).map(
             (pt: { type?: { typenames?: Array<{ name?: string | null }> } }) =>
               pt?.type?.typenames?.[0]?.name,
           ),
-          // ───── Sprites ─────
           sprites: {
-            staticFront: Array.isArray(p.pokemonsprites)
-              ? p.pokemonsprites?.[0]?.sprites ?? null
-              : p.pokemonsprites?.sprites ?? null,
-            animFront: null,
+            staticFront: p.pokemonsprites?.[0]?.sprites ?? undefined,
           },
           // ───── Height and Weight ─────
           height: typeof p.height === 'number' ? p.height : undefined,
@@ -161,16 +158,16 @@ export const useGetPokemonDetails = (
               ? p.pokemonspecy.capture_rate
               : undefined,
           // ───── Stats ─────
-          stats: (() => {
-            const entries = (p.pokemonstats ?? [])
-              .map((s: { base_stat?: number | null; stat?: { name?: string | null } }) =>
-                s.stat?.name && typeof s.base_stat === 'number'
-                  ? [s.stat.name, s.base_stat]
-                  : undefined,
-              )
-              .filter(Boolean) as Array<[string, number]>;
-            return entries.length ? Object.fromEntries(entries) : undefined;
-          })(),
+          stats:
+            p.pokemonstats?.reduce(
+              (acc: { [x: string]: any }, s: { stat: { name: string }; base_stat: number }) => {
+                if (s.stat?.name && typeof s.base_stat === 'number') {
+                  acc[s.stat.name] = s.base_stat;
+                }
+                return acc;
+              },
+              {},
+            ) || undefined,
         } as PokemonDetail)
       : undefined,
     loading,
