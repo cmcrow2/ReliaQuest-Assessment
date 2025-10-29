@@ -1,4 +1,3 @@
-// PokemonListPage.test.tsx
 import React from 'react';
 import { act, render } from 'src/test-utils';
 import { PokemonListPage } from './PokemonListPage';
