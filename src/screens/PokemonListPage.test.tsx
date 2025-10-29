@@ -1,7 +1,8 @@
 import React from 'react';
-import { act, render } from 'src/test-utils';
+import { act, render, waitFor } from 'src/test-utils';
 import { PokemonListPage } from './PokemonListPage';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
+import { useGetPokemons } from '../hooks/useGetPokemons';
 
 jest.mock('src/hooks/useGetPokemons', () => ({
   useGetPokemons: jest.fn().mockReturnValue({ data: [{ id: '1', name: 'Bulbasaur' }] }),
@@ -39,5 +40,36 @@ describe('PokemonListPage', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/list/pokemon/1', expect.anything());
   });
 
-  test.todo('typing in the search bar filters the results');
+  test('typing in the search bar filters the results', async () => {
+    // mock with more than one pokemon
+    (useGetPokemons as jest.Mock).mockReturnValue({
+      data: [
+        { id: '1', name: 'Bulbasaur', types: [] },
+        { id: '4', name: 'Charmander', types: [] },
+        { id: '7', name: 'Squirtle', types: [] },
+      ],
+    });
+
+    const { getByRole, queryByText, user } = render(
+      <MemoryRouter>
+        <PokemonListPage />
+      </MemoryRouter>,
+    );
+
+    const input = getByRole('textbox');
+
+    // Initially all should be visible
+    expect(queryByText(/Bulbasaur/i)).toBeInTheDocument();
+    expect(queryByText(/Charmander/i)).toBeInTheDocument();
+    expect(queryByText(/Squirtle/i)).toBeInTheDocument();
+
+    // Type "char"
+    await user.type(input, 'char');
+
+    // Now only Charmander should remain, using waitFor because of debounce
+    await waitFor(() => {
+      expect(queryByText(/Charmander/i)).toBeInTheDocument();
+      expect(queryByText(/Bulbasaur/i)).not.toBeInTheDocument();
+    });
+  });
 });
