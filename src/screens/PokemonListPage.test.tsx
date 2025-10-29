@@ -13,6 +13,11 @@ jest.mock('react-router-dom', () => ({
   useNavigate: jest.fn(),
 }));
 
+jest.mock('react-freezeframe', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+
 describe('PokemonListPage', () => {
   test('it renders', () => {
     const { getByText } = render(
