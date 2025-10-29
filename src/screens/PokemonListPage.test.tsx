@@ -75,6 +75,7 @@ describe('PokemonListPage', () => {
     await waitFor(() => {
       expect(queryByText(/Charmander/i)).toBeInTheDocument();
       expect(queryByText(/Bulbasaur/i)).not.toBeInTheDocument();
+      expect(queryByText(/Squirtle/i)).not.toBeInTheDocument();
     });
   });
 });
