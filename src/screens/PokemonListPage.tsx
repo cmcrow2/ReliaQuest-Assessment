@@ -17,7 +17,7 @@ export const PokemonListPage: React.FC = () => {
     return () => clearTimeout(id);
   }, [query]);
 
-  const { data } = useGetPokemons(debounced);
+  const { data, loading } = useGetPokemons(debounced);
 
   return (
     <div className={classes.root}>
@@ -35,40 +35,44 @@ export const PokemonListPage: React.FC = () => {
       </div>
 
       {/* ───── Pokemon List ───── */}
-      <ul className={classes.list}>
-        {data?.map((d) => {
-          const { id } = d;
-          const hovering = hoverId === id;
-          const anim = (d.sprites as { animFront?: string | null })?.animFront || '';
-          return (
-            <li
-              key={id}
-              className={classes.item}
-              onMouseEnter={() => setHoverId(id)}
-              onMouseLeave={() => setHoverId(null)}
-            >
-              <span className={classes.pokemonNumber}>[{d.id}]</span>
-              <div className={classes.gifContainer}>
-                {/* Frozen image (Freezeframe) — visible by default */}
-                <div className={cx(hovering && classes.hidden)}>
-                  <ReactFreezeframe
+      {loading ? (
+        <div>Loading Information...</div>
+      ) : (
+        <ul className={classes.list}>
+          {data?.map((d) => {
+            const { id } = d;
+            const hovering = hoverId === id;
+            const anim = (d.sprites as { animFront?: string | null })?.animFront || '';
+            return (
+              <li
+                key={id}
+                className={classes.item}
+                onMouseEnter={() => setHoverId(id)}
+                onMouseLeave={() => setHoverId(null)}
+              >
+                <span className={classes.pokemonNumber}>[{d.id}]</span>
+                <div className={classes.gifContainer}>
+                  {/* Frozen image (Freezeframe) — visible by default */}
+                  <div className={cx(hovering && classes.hidden)}>
+                    <ReactFreezeframe
+                      src={anim}
+                      options={{ trigger: false, responsive: true, overlay: false }}
+                    />
+                  </div>
+                  {/* Animated GIF — shown on hover */}
+                  <img
                     src={anim}
-                    options={{ trigger: false, responsive: true, overlay: false }}
+                    alt={d.name || ''}
+                    className={cx(classes.fillImg, !hovering && classes.hidden)}
                   />
                 </div>
-                {/* Animated GIF — shown on hover */}
-                <img
-                  src={anim}
-                  alt={d.name || ''}
-                  className={cx(classes.fillImg, !hovering && classes.hidden)}
-                />
-              </div>
 
-              <PokemonInfo id={d.id} name={d.name} types={d.types || []} />
-            </li>
-          );
-        })}
-      </ul>
+                <PokemonInfo id={d.id} name={d.name} types={d.types || []} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       {/* Modal */}
       <Outlet />
