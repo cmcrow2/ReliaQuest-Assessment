@@ -160,7 +160,7 @@ export const useGetPokemonDetails = (
           // ───── Stats ─────
           stats:
             p.pokemonstats?.reduce(
-              (acc: { [x: string]: any }, s: { stat: { name: string }; base_stat: number }) => {
+              (acc: { [x: string]: number }, s: { stat: { name: string }; base_stat: number }) => {
                 if (s.stat?.name && typeof s.base_stat === 'number') {
                   acc[s.stat.name] = s.base_stat;
                 }
