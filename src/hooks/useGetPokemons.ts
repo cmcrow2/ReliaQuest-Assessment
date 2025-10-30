@@ -28,9 +28,19 @@ export const GET_POKEMONS = gql`
       limit: 151
       order_by: { id: asc }
       where: {
-        pokemonspecy: {
-          pokemonspeciesnames: { language: { name: { _eq: "en" } }, name: { _regex: $search } }
-        }
+        id: { _lt: 152 }
+        _or: [
+          {
+            pokemonspecy: {
+              pokemonspeciesnames: { language: { name: { _eq: "en" } }, name: { _ilike: $search } }
+            }
+          }
+          {
+            pokemontypes: {
+              type: { typenames: { language: { name: { _eq: "en" } }, name: { _ilike: $search } } }
+            }
+          }
+        ]
       }
     ) {
       id
@@ -87,14 +97,16 @@ export const GET_POKEMON_DETAILS = gql`
 `;
 
 // Search should be done client-side for the mid-level assessment. Uncomment for the senior assessment.
-export const useGetPokemons = (/* search?: string */): {
+export const useGetPokemons = (
+  search: string = '',
+): {
   data: Pokemon[];
   loading: boolean;
   error: useQuery.Result['error'];
 } => {
   const { data, loading, error } = useQuery<{ pokemon: any[] }>(GET_POKEMONS, {
     variables: {
-      search: '', // `.*${search}.*`,
+      search: `%${search}%`,
     },
   });
 
