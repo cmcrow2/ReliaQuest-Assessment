@@ -18,6 +18,19 @@ jest.mock('react-freezeframe', () => ({
   default: () => null,
 }));
 
+jest.mock('antd', () => ({
+  ...jest.requireActual('antd'),
+  Pagination: ({ total, current, onChange }: any) => (
+    <div data-testid="mock-pagination">
+      <button onClick={() => onChange(current - 1)}>Prev</button>
+      <span>
+        Page {current} of {Math.ceil(total / 20)}
+      </span>
+      <button onClick={() => onChange(current + 1)}>Next</button>
+    </div>
+  ),
+}));
+
 describe('PokemonListPage', () => {
   const mockUseGetPokemons = useGetPokemons as jest.Mock;
 
@@ -57,11 +70,13 @@ describe('PokemonListPage', () => {
         ],
         loading: false,
         error: undefined,
+        total: 3,
       })
       .mockReturnValue({
         data: [{ id: '4', name: 'Charmander', types: [] }],
         loading: false,
         error: undefined,
+        total: 1,
       });
 
     const { getByRole, queryByText, user } = render(
