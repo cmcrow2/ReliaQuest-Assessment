@@ -19,6 +19,8 @@ jest.mock('react-freezeframe', () => ({
 }));
 
 describe('PokemonListPage', () => {
+  const mockUseGetPokemons = useGetPokemons as jest.Mock;
+
   test('it renders', () => {
     const { getByText } = render(
       <MemoryRouter>
@@ -46,14 +48,21 @@ describe('PokemonListPage', () => {
   });
 
   test('typing in the search bar filters the results', async () => {
-    // mock with more than one pokemon
-    (useGetPokemons as jest.Mock).mockReturnValue({
-      data: [
-        { id: '1', name: 'Bulbasaur', types: [] },
-        { id: '4', name: 'Charmander', types: [] },
-        { id: '7', name: 'Squirtle', types: [] },
-      ],
-    });
+    mockUseGetPokemons
+      .mockReturnValueOnce({
+        data: [
+          { id: '1', name: 'Bulbasaur', types: [] },
+          { id: '4', name: 'Charmander', types: [] },
+          { id: '7', name: 'Squirtle', types: [] },
+        ],
+        loading: false,
+        error: undefined,
+      })
+      .mockReturnValue({
+        data: [{ id: '4', name: 'Charmander', types: [] }],
+        loading: false,
+        error: undefined,
+      });
 
     const { getByRole, queryByText, user } = render(
       <MemoryRouter>
