@@ -100,14 +100,6 @@ const useStyles = tss.create(() => ({
     columnGap: 12,
     fontSize: 16,
     alignItems: 'start',
-    '& > :first-child': {
-      gridColumn: '1',
-      gridRow: '1 / -1',
-      justifySelf: 'start',
-    },
-    '& > :not(:first-child)': {
-      gridColumn: '2',
-    },
   },
 
   headlineImage: {
