@@ -1,23 +1,32 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { tss } from '../tss';
 import { useGetPokemons } from 'src/hooks/useGetPokemons';
 import PokemonInfo from 'src/components/PokemonInfo';
 import ReactFreezeframe from 'react-freezeframe';
+import { Pagination } from 'antd';
 
 export const PokemonListPage: React.FC = () => {
   const { classes, cx } = useStyles();
-  const [query, setQuery] = React.useState('');
+  const [query, setQuery] = useState('');
   const [hoverId, setHoverId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
 
   // Debounce
-  const [debounced, setDebounced] = React.useState(query);
-  React.useEffect(() => {
-    const id: ReturnType<typeof setTimeout> = setTimeout(() => setDebounced(query), 500);
+  const [debounced, setDebounced] = useState(query);
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(query), 500);
     return () => clearTimeout(id);
   }, [query]);
 
-  const { data, loading } = useGetPokemons(debounced);
+  // Reset to first page whenever search changes
+  useEffect(() => {
+    setPage(1);
+  }, [debounced]);
+
+  const limit = 20;
+  const offset = (page - 1) * 20;
+  const { data, loading } = useGetPokemons(limit, offset, debounced);
 
   return (
     <div className={classes.root}>
@@ -34,12 +43,23 @@ export const PokemonListPage: React.FC = () => {
         </span>
       </div>
 
+      {/* ───── Pagination ───── */}
+      <Pagination
+        className={classes.pager}
+        simple
+        current={page}
+        total={151} // ✅ total ITEMS, not data.length
+        pageSize={20}
+        showSizeChanger={false}
+        onChange={(p) => setPage(p)}
+      />
+
       {/* ───── Pokemon List ───── */}
-      {loading ? (
+      {loading && !data.length ? (
         <div>Loading Information...</div>
       ) : (
         <ul className={classes.list}>
-          {data?.map((d) => {
+          {data.map((d) => {
             const { id } = d;
             const hovering = hoverId === id;
             const anim = (d.sprites as { animFront?: string | null })?.animFront || '';
@@ -52,21 +72,18 @@ export const PokemonListPage: React.FC = () => {
               >
                 <span className={classes.pokemonNumber}>[{d.id}]</span>
                 <div className={classes.gifContainer}>
-                  {/* Frozen image (Freezeframe) — visible by default */}
                   <div className={cx(hovering && classes.hidden)}>
                     <ReactFreezeframe
                       src={anim}
                       options={{ trigger: false, responsive: true, overlay: false }}
                     />
                   </div>
-                  {/* Animated GIF — shown on hover */}
                   <img
                     src={anim}
                     alt={d.name || ''}
                     className={cx(classes.fillImg, !hovering && classes.hidden)}
                   />
                 </div>
-
                 <PokemonInfo id={d.id} name={d.name} types={d.types || []} />
               </li>
             );
@@ -74,7 +91,6 @@ export const PokemonListPage: React.FC = () => {
         </ul>
       )}
 
-      {/* Modal */}
       <Outlet />
     </div>
   );
@@ -89,6 +105,11 @@ const useStyles = tss.create(({ theme }) => ({
     display: 'flex',
     gap: 10,
     alignItems: 'center',
+  },
+
+  pager: {
+    paddingTop: 10,
+    paddingBottom: 10,
   },
 
   input: {

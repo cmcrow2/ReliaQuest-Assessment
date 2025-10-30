@@ -23,9 +23,10 @@ export interface PokemonDetail extends Pokemon {
 }
 
 export const GET_POKEMONS = gql`
-  query GetPokemons($search: String) {
+  query GetPokemons($search: String, $limit: Int = 20, $offset: Int = 0) {
     pokemon(
-      limit: 151
+      limit: $limit
+      offset: $offset
       order_by: { id: asc }
       where: {
         id: { _lt: 152 }
@@ -99,6 +100,8 @@ export const GET_POKEMON_DETAILS = gql`
 
 // Search should be done client-side for the mid-level assessment. Uncomment for the senior assessment.
 export const useGetPokemons = (
+  limit: number,
+  offset: number,
   search: string = '',
 ): {
   data: Pokemon[];
@@ -108,6 +111,8 @@ export const useGetPokemons = (
   const { data, loading, error } = useQuery<{ pokemon: any[] }>(GET_POKEMONS, {
     variables: {
       search: `%${search}%`,
+      limit,
+      offset,
     },
   });
 
