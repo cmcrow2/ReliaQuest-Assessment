@@ -8,6 +8,14 @@ export interface Pokemon {
   sprites?: object;
 }
 
+export interface PokemonAggregate {
+  pokemon_aggregate: {
+    aggregate: {
+      count: number;
+    };
+  };
+}
+
 export interface PokemonDetail extends Pokemon {
   sprites?: {
     staticFront?: string | null;
@@ -62,6 +70,28 @@ export const GET_POKEMONS = gql`
         }
       }
     }
+
+    pokemon_aggregate(
+      where: {
+        id: { _lt: 152 }
+        _or: [
+          {
+            pokemonspecy: {
+              pokemonspeciesnames: { language: { name: { _eq: "en" } }, name: { _ilike: $search } }
+            }
+          }
+          {
+            pokemontypes: {
+              type: { typenames: { language: { name: { _eq: "en" } }, name: { _ilike: $search } } }
+            }
+          }
+        ]
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
   }
 `;
 
@@ -107,8 +137,12 @@ export const useGetPokemons = (
   data: Pokemon[];
   loading: boolean;
   error: useQuery.Result['error'];
+  total: number;
 } => {
-  const { data, loading, error } = useQuery<{ pokemon: any[] }>(GET_POKEMONS, {
+  const { data, loading, error } = useQuery<{
+    pokemon: any[];
+    pokemon_aggregate: { aggregate: { count: number } };
+  }>(GET_POKEMONS, {
     variables: {
       search: `%${search}%`,
       limit,
@@ -134,6 +168,7 @@ export const useGetPokemons = (
       ) ?? [],
     loading,
     error,
+    total: data?.pokemon_aggregate?.aggregate?.count ?? 0,
   };
 };
 

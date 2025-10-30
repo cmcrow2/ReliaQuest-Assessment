@@ -26,7 +26,7 @@ export const PokemonListPage: React.FC = () => {
 
   const limit = 20;
   const offset = (page - 1) * 20;
-  const { data, loading } = useGetPokemons(limit, offset, debounced);
+  const { data, loading, total } = useGetPokemons(limit, offset, debounced);
 
   return (
     <div className={classes.root}>
@@ -39,7 +39,7 @@ export const PokemonListPage: React.FC = () => {
           onChange={(e) => setQuery(e.target.value)}
         />
         <span>
-          {data.length}/{data?.length ?? 0}
+          {data.length}/{total}
         </span>
       </div>
 
@@ -48,7 +48,7 @@ export const PokemonListPage: React.FC = () => {
         className={classes.pager}
         simple
         current={page}
-        total={151} // ✅ total ITEMS, not data.length
+        total={total} // ✅ total ITEMS, not data.length
         pageSize={20}
         showSizeChanger={false}
         onChange={(p) => setPage(p)}
