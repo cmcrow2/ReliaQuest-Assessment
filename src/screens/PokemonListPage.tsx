@@ -7,27 +7,19 @@ import ReactFreezeframe from 'react-freezeframe';
 
 export const PokemonListPage: React.FC = () => {
   const { classes, cx } = useStyles();
-  const { data } = useGetPokemons();
   const [query, setQuery] = React.useState('');
   const [hoverId, setHoverId] = useState<string | null>(null);
 
   // Debounce
   const [debounced, setDebounced] = React.useState(query);
   React.useEffect(() => {
-    const id: ReturnType<typeof setTimeout> = setTimeout(() => setDebounced(query), 250);
+    const id: ReturnType<typeof setTimeout> = setTimeout(() => setDebounced(query), 500);
     return () => clearTimeout(id);
   }, [query]);
 
-  // Filter list
-  const filtered = React.useMemo(() => {
-    const q = debounced.trim().toLowerCase();
-    if (!q) return data ?? [];
-    return (data ?? []).filter((p) => {
-      const name = (p.name ?? '').toLowerCase();
-      const types = (p.types ?? []).join(' ').toLowerCase();
-      return name.includes(q) || types.includes(q);
-    });
-  }, [data, debounced]);
+  const { data } = useGetPokemons(debounced);
+
+  const pokemons = data ?? [];
 
   return (
     <div className={classes.root}>
@@ -40,13 +32,13 @@ export const PokemonListPage: React.FC = () => {
           onChange={(e) => setQuery(e.target.value)}
         />
         <span>
-          {filtered.length}/{data?.length ?? 0}
+          {pokemons.length}/{data?.length ?? 0}
         </span>
       </div>
 
       {/* ───── Pokemon List ───── */}
       <ul className={classes.list}>
-        {filtered?.map((d) => {
+        {pokemons?.map((d) => {
           const { id } = d;
           const hovering = hoverId === id;
           const anim = (d.sprites as { animFront?: string | null })?.animFront || '';
