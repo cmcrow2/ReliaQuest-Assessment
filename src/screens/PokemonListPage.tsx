@@ -19,8 +19,6 @@ export const PokemonListPage: React.FC = () => {
 
   const { data } = useGetPokemons(debounced);
 
-  const pokemons = data ?? [];
-
   return (
     <div className={classes.root}>
       {/* ───── Search Bar ───── */}
@@ -32,13 +30,13 @@ export const PokemonListPage: React.FC = () => {
           onChange={(e) => setQuery(e.target.value)}
         />
         <span>
-          {pokemons.length}/{data?.length ?? 0}
+          {data.length}/{data?.length ?? 0}
         </span>
       </div>
 
       {/* ───── Pokemon List ───── */}
       <ul className={classes.list}>
-        {pokemons?.map((d) => {
+        {data?.map((d) => {
           const { id } = d;
           const hovering = hoverId === id;
           const anim = (d.sprites as { animFront?: string | null })?.animFront || '';
