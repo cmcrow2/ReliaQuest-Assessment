@@ -69,6 +69,7 @@ export const GET_POKEMON_DETAILS = gql`
     pokemon(where: { id: { _eq: $id } }) {
       id
       pokemonspecy {
+        id
         pokemonspeciesnames(where: { language: { name: { _eq: "en" } } }) {
           name
         }
